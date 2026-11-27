@@ -48,6 +48,22 @@ class Product < ApplicationRecord
 
   private
 
+  # Усі фото приводяться до єдиного розміру 800x800 (обрізка по центру) у JPEG.
+  # Якщо libvips недоступний — зберігається оригінал (CSS все одно вирівняє розмір).
+  IMAGE_SIZE = 800
+
+  def normalize_image(file)
+    require "image_processing/vips"
+    out = ImageProcessing::Vips.source(file.tempfile || file.path)
+                               .resize_to_fill(IMAGE_SIZE, IMAGE_SIZE)
+                               .convert("jpg").saver(quality: 85).call
+    [File.binread(out.path), "image/jpeg"]
+  rescue LoadError, StandardError => e
+    Rails.logger.warn("Image normalize skipped: #{e.class}: #{e.message}")
+    file.rewind
+    [file.read, file.content_type]
+  end
+
   def validate_image_file
     return unless image_file
     unless ALLOWED_IMAGE_TYPES.include?(image_file.content_type)
@@ -59,8 +75,9 @@ class Product < ApplicationRecord
   def persist_image_file
     return unless image_file
     record = product_image || build_product_image
-    record.update!(data: image_file.read)
-    update_columns(image_content_type: image_file.content_type, updated_at: Time.current)
+    data, type = normalize_image(image_file)
+    record.update!(data: data)
+    update_columns(image_content_type: type, updated_at: Time.current)
     @image_file = nil
   end
 end
