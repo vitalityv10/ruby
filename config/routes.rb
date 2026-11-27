@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   root 'products#index'
   resources :products, only: [:index, :show] do
+    get :image, on: :member
     resources :reviews, only: [:create, :destroy]
   end
   resource :cart, only: [:show]

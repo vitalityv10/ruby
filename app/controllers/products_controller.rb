@@ -18,6 +18,14 @@ class ProductsController < ApplicationController
     @review_counts = Review.where(product_id: ids).group(:product_id).count
   end
 
+  def image
+    product = Product.find(params[:id])
+    record = product.product_image
+    return head(:not_found) unless record
+    expires_in 1.year, public: true
+    send_data record.data, type: product.image_content_type, disposition: "inline"
+  end
+
   def show
     @product = Product.includes(:category).find(params[:id])
     @reviews = @product.reviews.includes(:user).order(created_at: :desc)

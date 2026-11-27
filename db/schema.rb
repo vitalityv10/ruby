@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_220000) do
   create_table "carts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -84,10 +84,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_170000) do
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 
+  create_table "product_images", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.binary "data", null: false
+    t.integer "product_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_product_images_on_product_id", unique: true
+  end
+
   create_table "products", force: :cascade do |t|
     t.integer "category_id", null: false
     t.datetime "created_at", null: false
     t.text "description"
+    t.string "image_content_type"
     t.string "image_url"
     t.string "name", null: false
     t.decimal "price", precision: 10, scale: 2, null: false
@@ -130,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_170000) do
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "users"
+  add_foreign_key "product_images", "products"
   add_foreign_key "products", "categories"
   add_foreign_key "reviews", "products"
   add_foreign_key "reviews", "users"

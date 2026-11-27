@@ -1,7 +1,7 @@
 <article class="product-card">
   <%= link_to product_path(product), class: "product-image" do %>
-    <% if product.image_url.present? %>
-      <%= image_tag product.image_url, alt: product.name %>
+    <% if product.image_src.present? %>
+      <%= image_tag product.image_src, alt: product.name %>
     <% else %>
       <span class="placeholder">🎣</span>
     <% end %>

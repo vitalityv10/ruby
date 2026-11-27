@@ -5,6 +5,16 @@ class Product < ApplicationRecord
   # Товар, що вже є в замовленнях, видаляти не можна (історія замовлень має зберігатись)
   has_many :order_items, dependent: :restrict_with_error
 
+  has_one :product_image, dependent: :delete
+
+  ALLOWED_IMAGE_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
+  MAX_IMAGE_SIZE = 3.megabytes
+
+  attr_reader :image_file
+  validate :validate_image_file
+
+  after_save :persist_image_file
+
   validates :name, presence: true
   validates :price, numericality: { greater_than: 0 }
   validates :stock_quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -19,7 +29,38 @@ class Product < ApplicationRecord
     reviews.average(:rating)&.to_f&.round(1)
   end
 
+  def image_file=(file)
+    @image_file = file.presence
+  end
+
+  # Джерело картинки: завантажений файл (з БД) → посилання → nil (показується дефолтна 🎣)
+  def image_src
+    if image_content_type.present?
+      Rails.application.routes.url_helpers.image_product_path(self, v: updated_at.to_i)
+    else
+      image_url.presence
+    end
+  end
+
   def in_stock?
     stock_quantity.positive?
+  end
+
+  private
+
+  def validate_image_file
+    return unless image_file
+    unless ALLOWED_IMAGE_TYPES.include?(image_file.content_type)
+      errors.add(:base, "Фото має бути JPG, PNG, WEBP або GIF")
+    end
+    errors.add(:base, "Фото завелике (максимум 3 МБ)") if image_file.size > MAX_IMAGE_SIZE
+  end
+
+  def persist_image_file
+    return unless image_file
+    record = product_image || build_product_image
+    record.update!(data: image_file.read)
+    update_columns(image_content_type: image_file.content_type, updated_at: Time.current)
+    @image_file = nil
   end
 end

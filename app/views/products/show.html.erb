@@ -2,8 +2,8 @@
 <%= link_to "← Назад", products_path, class: "back-link", data: { turbo: false }, onclick: "if (history.length > 1) { history.back(); return false; }" %>
 <div class="product-detail">
   <div class="product-image large">
-    <% if @product.image_url.present? %>
-      <%= image_tag @product.image_url, alt: @product.name %>
+    <% if @product.image_src.present? %>
+      <%= image_tag @product.image_src, alt: @product.name %>
     <% else %>
       <span class="placeholder">🎣</span>
     <% end %>

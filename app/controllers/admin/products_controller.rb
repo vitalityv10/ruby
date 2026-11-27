@@ -59,7 +59,7 @@ module Admin
     def load_categories = @categories = Category.ordered
 
     def product_params
-      params.require(:product).permit(:name, :category_id, :price, :stock_quantity, :sku, :image_url, :description)
+      params.require(:product).permit(:name, :category_id, :price, :stock_quantity, :sku, :image_url, :description, :image_file)
     end
   end
 end
